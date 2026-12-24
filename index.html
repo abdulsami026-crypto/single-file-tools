@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-File Tools — 14 tiny tools, one HTML file each</title>
+<meta name="description" content="14 small developer and text tools. Each tool is a single HTML file: no install, no build step, no tracking, no network requests. Save it and use it offline, forever.">
+<meta property="og:title" content="Single-File Tools">
+<meta property="og:description" content="14 tiny tools. One HTML file each. Zero dependencies. Works offline.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e1115">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--radius:16px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.mark{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button.ghost{background:transparent;border:1px solid transparent;border-radius:10px;padding:6px 10px;color:var(--muted);font-size:16px;line-height:1}
+button.ghost:hover{color:var(--accent);border-color:var(--border)}
+.hero{padding:26px 0 10px}
+.logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#4f7cff,#8a4dff);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--mono);font-weight:800;font-size:18px;letter-spacing:-.04em;box-shadow:0 10px 28px -12px rgba(79,124,255,.75);margin-bottom:18px}
+h1{font-size:46px;line-height:1.04;letter-spacing:-.035em;margin:0 0 14px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(90deg,#4f7cff,#a04dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:16.5px;max-width:62ch;margin:0 0 16px}
+.sub b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.chips li{font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+#q{flex:1 1 260px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 13px;outline:none}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:.15s}
+.cats button:hover{color:var(--accent);border-color:var(--accent)}
+.cats button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.count{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:12px;padding-bottom:10px}
+.tool{display:flex;gap:13px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
+.tool:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 14px 32px -22px rgba(20,40,120,.55)}
+.ic{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 82% 58%),hsl(var(--h) 78% 44%));letter-spacing:-.02em}
+.tbody{display:flex;flex-direction:column;min-width:0}
+.tname{font-weight:700;font-size:15.5px;line-height:1.3;margin:1px 0 4px}
+.tdesc{font-size:13.2px;color:var(--muted);line-height:1.5}
+.ttags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ttags span{font-family:var(--mono);font-size:10.5px;color:var(--muted);background:var(--surface2);border-radius:6px;padding:1px 6px}
+.empty{color:var(--muted);text-align:center;padding:46px 0;font-size:14px}
+footer{border-top:1px solid var(--border);margin-top:26px;padding:18px 0 46px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+footer a{color:var(--muted);text-decoration:underline}
+.kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface)}
+@media(max-width:600px){.wrap{padding:0 14px}h1{font-size:33px}.hero{padding-top:14px}.sub{font-size:15px}.bar{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="mark">SINGLE-FILE-TOOLS</span>
+    <button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+  </div>
+
+  <header class="hero">
+    <div class="logo" aria-hidden="true">&gt;_</div>
+    <h1>Small tools that fit in <em>one HTML file.</em></h1>
+    <p class="sub">Pick a tool and use it right now — no install, no build, no account, no tracking. Want it forever? Right-click → <b>Save link as…</b>, then open the file offline on any machine.</p>
+    <ul class="chips">
+      <li id="chipCount">14 tools</li>
+      <li>0 dependencies</li>
+      <li>0 network requests</li>
+      <li>MIT licensed</li>
+    </ul>
+  </header>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search tools…  (press /)" autocomplete="off" aria-label="Search tools">
+    <div id="cats" class="cats"></div>
+  </div>
+  <p id="count" class="count"></p>
+  <main id="grid" class="grid"></main>
+  <p id="empty" class="empty" hidden>No tool matches that search. Try “json”, “hash” or “color”.</p>
+
+  <footer>
+    <span>Every tool is one self-contained HTML file — view source, fork it, drop it on a USB stick.</span>
+    <a href="https://github.com/gyy147852qq-boop/single-file-tools">GitHub</a>
+    <span><span class="kbd">/</span> search · <span class="kbd">Esc</span> clear</span>
+  </footer>
+</div>
+<script>
+var TOOLS=[
+  {id:'json', file:'tools/json-formatter.html', name:'JSON Formatter', cat:'Text & Data', icon:'{}', hue:212, desc:'Format, validate, sort keys and minify JSON with friendly line/column errors.', tags:['json','pretty','validate','minify']},
+  {id:'text', file:'tools/text-tools.html', name:'Text Tools', cat:'Text & Data', icon:'Aa', hue:178, desc:'Count characters, words, lines and reading time; convert to any text case.', tags:['word count','case','camelCase','snake_case']},
+  {id:'diff', file:'tools/diff-checker.html', name:'Diff Checker', cat:'Text & Data', icon:'±', hue:142, desc:'Compare two texts line by line with additions and deletions highlighted.', tags:['diff','compare','merge']},
+  {id:'regex', file:'tools/regex-tester.html', name:'Regex Tester', cat:'Text & Data', icon:'.*', hue:268, desc:'Test JavaScript regular expressions live with highlighted matches and groups.', tags:['regex','regexp','groups']},
+  {id:'number', file:'tools/number-base.html', name:'Number Base Converter', cat:'Text & Data', icon:'01', hue:200, desc:'Convert between binary, octal, decimal, hex and any base 2–36 with BigInt.', tags:['binary','hex','radix','bigint']},
+  {id:'base64', file:'tools/base64.html', name:'Base64 Encoder', cat:'Encoding', icon:'64', hue:30, desc:'Encode and decode Base64 with UTF-8 and URL-safe support.', tags:['base64','encode','decode']},
+  {id:'url', file:'tools/url-encoder.html', name:'URL Encoder', cat:'Encoding', icon:'%', hue:20, desc:'Percent-encode or decode query components and full URLs.', tags:['url','uri','percent','query']},
+  {id:'img64', file:'tools/image-to-base64.html', name:'Image to Base64', cat:'Encoding', icon:'IMG', hue:345, desc:'Turn an image into a Base64 data URI for CSS or HTML.', tags:['image','data uri','base64','css']},
+  {id:'hash', file:'tools/hash-generator.html', name:'Hash Generator', cat:'Security', icon:'#', hue:0, desc:'SHA-1, SHA-256, SHA-384 and SHA-512 digests computed with Web Crypto.', tags:['sha256','sha1','checksum','hash']},
+  {id:'jwt', file:'tools/jwt-decoder.html', name:'JWT Decoder', cat:'Security', icon:'JWT', hue:328, desc:'Inspect a JSON Web Token: header, payload and exp / iat / nbf claims.', tags:['jwt','token','decode','claims']},
+  {id:'password', file:'tools/password-generator.html', name:'Password Generator', cat:'Security', icon:'***', hue:46, desc:'Random passwords with a strength meter and entropy estimate.', tags:['password','random','entropy']},
+  {id:'uuid', file:'tools/uuid-generator.html', name:'UUID Generator', cat:'Security', icon:'ID', hue:250, desc:'Generate RFC 4122 version-4 UUIDs in bulk, formatted your way.', tags:['uuid','guid','v4']},
+  {id:'time', file:'tools/timestamp-converter.html', name:'Timestamp Converter', cat:'Time', icon:'TS', hue:192, desc:'Unix seconds and milliseconds ↔ ISO, local time and relative time.', tags:['unix','timestamp','epoch','date']},
+  {id:'color', file:'tools/color-converter.html', name:'Color Converter', cat:'Design', icon:'RGB', hue:290, desc:'HEX, RGB, HSL, HSV conversion, shades and tints, and WCAG contrast.', tags:['hex','rgb','hsl','wcag','contrast']}
+];
+var $=function(id){return document.getElementById(id)};
+var grid=$('grid'), qEl=$('q'), catsEl=$('cats'), countEl=$('count'), emptyEl=$('empty');
+var state={q:'', cat:'All'};
+
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+var cats=['All'];
+TOOLS.forEach(function(t){ if(cats.indexOf(t.cat)<0) cats.push(t.cat); });
+catsEl.innerHTML=cats.map(function(c){
+  return '<button type="button" data-cat="'+esc(c)+'"'+(c==='All'?' class="on"':'')+'>'+esc(c)+'</button>';
+}).join('');
+catsEl.addEventListener('click',function(e){
+  var btn=e.target.closest('button[data-cat]'); if(!btn) return;
+  state.cat=btn.dataset.cat;
+  Array.prototype.forEach.call(catsEl.children,function(b){ b.classList.toggle('on', b===btn); });
+  render();
+});
+qEl.addEventListener('input',function(){ state.q=qEl.value; render(); });
+document.addEventListener('keydown',function(e){
+  if(e.key==='/' && document.activeElement!==qEl){ e.preventDefault(); qEl.focus(); }
+  if(e.key==='Escape' && document.activeElement===qEl){ qEl.value=''; state.q=''; render(); qEl.blur(); }
+});
+
+function render(){
+  var q=state.q.trim().toLowerCase();
+  var list=TOOLS.filter(function(t){
+    if(state.cat!=='All' && t.cat!==state.cat) return false;
+    if(!q) return true;
+    return (t.name+' '+t.desc+' '+t.tags.join(' ')+' '+t.cat).toLowerCase().indexOf(q)>=0;
+  });
+  grid.innerHTML=list.map(function(t){
+    return '<a class="tool" href="'+t.file+'">'
+      +'<span class="ic" style="--h:'+t.hue+'">'+esc(t.icon)+'</span>'
+      +'<span class="tbody">'
+      +'<span class="tname">'+esc(t.name)+'</span>'
+      +'<span class="tdesc">'+esc(t.desc)+'</span>'
+      +'<span class="ttags">'+t.tags.map(function(x){ return '<span>'+esc(x)+'</span>'; }).join('')+'</span>'
+      +'</span></a>';
+  }).join('');
+  emptyEl.hidden=list.length>0;
+  countEl.textContent = list.length===TOOLS.length
+    ? TOOLS.length+' tools — every one runs 100% in your browser'
+    : 'Showing '+list.length+' of '+TOOLS.length+' tools';
+}
+render();
+
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

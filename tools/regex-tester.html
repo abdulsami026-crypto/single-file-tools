@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regex Tester — Single-File Tools</title>
+<meta name="description" content="Test JavaScript regular expressions live: highlighted matches, capture groups and named groups. One HTML file, works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:120px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.55;tab-size:2}
+pre.out{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
+pre.out mark{background:rgba(250,204,21,.45);color:inherit;border-radius:3px;padding:0 1px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.rebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rebar .sla{font-family:var(--mono);font-size:20px;color:var(--muted)}
+.rebar input{flex:1 1 260px;font-family:var(--mono);font-size:14px}
+.flags{display:flex;gap:10px;flex-wrap:wrap}
+.match{padding:9px 0;border-top:1px solid var(--border)}
+.match:first-child{border-top:0;padding-top:0}
+.mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-size:13.5px}
+.mhead .idx{font-weight:700;color:var(--accent)}
+.mhead code{font-family:var(--mono);background:var(--surface2);border-radius:6px;padding:1px 6px;word-break:break-all}
+.mgroups{margin-top:4px;font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.mgroups b{color:var(--text);font-weight:600}
+.empty-note{color:var(--muted);font-size:13px}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Regex Tester</h1>
+<p class="lede">Write a JavaScript regular expression and see matches, capture groups and named groups highlighted as you type.</p>
+
+<section class="card">
+  <h2>Pattern</h2>
+  <div class="rebar">
+    <span class="sla">/</span>
+    <input id="pat" type="text" placeholder="(\w+)@([\w.-]+)" spellcheck="false" autocomplete="off" autofocus aria-label="Regular expression">
+    <span class="sla">/</span>
+    <div class="flags" id="flags">
+      <label class="chk"><input type="checkbox" data-f="g" checked> g</label>
+      <label class="chk"><input type="checkbox" data-f="i"> i</label>
+      <label class="chk"><input type="checkbox" data-f="m"> m</label>
+      <label class="chk"><input type="checkbox" data-f="s"> s</label>
+      <label class="chk"><input type="checkbox" data-f="u"> u</label>
+    </div>
+  </div>
+  <p class="status muted" id="status">Pattern is empty — nothing to match yet.</p>
+</section>
+
+<section class="card">
+  <h2>Test string</h2>
+  <textarea id="text" spellcheck="false" placeholder="Paste the text to search… e.g.  alice@example.com, bob@test.org">alice@example.com, bob@test.org</textarea>
+</section>
+
+<section class="card">
+  <h2>Highlighted matches</h2>
+  <pre class="out" id="hi"></pre>
+</section>
+
+<section class="card">
+  <h2>Match details</h2>
+  <div id="list"></div>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var patEl=$('pat'), textEl=$('text'), hiEl=$('hi'), listEl=$('list'), statusEl=$('status');
+
+function getFlags(){
+  var f='';
+  document.querySelectorAll('#flags input[type=checkbox]').forEach(function(c){ if(c.checked) f+=c.dataset.f; });
+  return f;
+}
+function runRegex(pattern, flags, text){
+  if(!pattern) return {error:null, matches:[], empty:true};
+  var re;
+  try{ re=new RegExp(pattern, flags); }
+  catch(e){ return {error:e.message, matches:[]}; }
+  var matches=[], m, guard=0, global=/g/.test(flags);
+  function snap(m){ return {index:m.index, text:m[0], groups:Array.prototype.slice.call(m,1), named:m.groups||null}; }
+  if(!global){
+    m=re.exec(text);
+    if(m) matches.push(snap(m));
+  }else{
+    while((m=re.exec(text))!==null){
+      matches.push(snap(m));
+      if(m[0]==='') re.lastIndex++;
+      if(++guard>10000) break;
+    }
+  }
+  return {error:null, matches:matches};
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+
+function paintHighlight(text, matches){
+  var ranges=matches.filter(function(m){ return m.text.length>0; }).map(function(m){ return [m.index, m.index+m.text.length]; }).sort(function(a,b){ return a[0]-b[0]; });
+  var html='', pos=0;
+  ranges.forEach(function(r){
+    if(r[0]<pos) return;
+    html+=esc(text.slice(pos,r[0]))+'<mark>'+esc(text.slice(r[0],r[1]))+'</mark>';
+    pos=r[1];
+  });
+  html+=esc(text.slice(pos));
+  hiEl.innerHTML=html;
+}
+function paintList(matches){
+  listEl.innerHTML='';
+  if(!matches.length){ listEl.appendChild(el('p','empty-note','No matches.')); return; }
+  matches.forEach(function(m,i){
+    var box=el('div','match');
+    var head=el('div','mhead');
+    head.appendChild(el('span','idx','#'+(i+1)));
+    head.appendChild(el('span','muted','index '+m.index+'–'+(m.index+m.text.length)));
+    head.appendChild(el('code','', m.text===''?'(empty match)':m.text));
+    box.appendChild(head);
+    if(m.groups.length || m.named){
+      var g=el('div','mgroups');
+      m.groups.forEach(function(v,gi){ var s=el('span'); s.appendChild(el('b','','$'+(gi+1))); s.appendChild(document.createTextNode(' '+(v===undefined?'undefined':v))); g.appendChild(s); });
+      if(m.named){ Object.keys(m.named).forEach(function(k){ var s=el('span'); s.appendChild(el('b','','<'+k+'>')); s.appendChild(document.createTextNode(' '+m.named[k])); g.appendChild(s); }); }
+      box.appendChild(g);
+    }
+    listEl.appendChild(box);
+  });
+}
+function run(){
+  var pattern=patEl.value, flags=getFlags(), text=textEl.value;
+  var res=runRegex(pattern, flags, text);
+  if(res.error){
+    hiEl.textContent=text;
+    listEl.innerHTML='';
+    listEl.appendChild(el('p','empty-note','Fix the pattern to see matches.'));
+    statusEl.textContent='Invalid pattern: '+res.error; statusEl.className='status bad';
+    return;
+  }
+  if(res.empty){
+    hiEl.textContent=text;
+    listEl.innerHTML='';
+    listEl.appendChild(el('p','empty-note','Type a pattern above.'));
+    statusEl.textContent='Pattern is empty — nothing to match yet.'; statusEl.className='status muted';
+    return;
+  }
+  paintHighlight(text, res.matches);
+  paintList(res.matches);
+  statusEl.textContent = res.matches.length ? ('✓ '+res.matches.length+' match'+(res.matches.length===1?'':'es')+' with flags /'+flags) : 'No matches with flags /'+flags;
+  statusEl.className = 'status '+(res.matches.length?'ok':'muted');
+}
+var timer;
+function schedule(){ clearTimeout(timer); timer=setTimeout(run,120); }
+patEl.addEventListener('input',schedule);
+textEl.addEventListener('input',schedule);
+document.querySelectorAll('#flags input').forEach(function(c){ c.addEventListener('change',run); });
+
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+run();
+</script>
+</body>
+</html>

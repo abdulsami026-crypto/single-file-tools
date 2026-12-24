@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Number Base Converter (Binary / Octal / Decimal / Hex) — Single-File Tools</title>
+<meta name="description" content="Convert numbers between binary, octal, decimal, hexadecimal and any base 2–36, with BigInt precision, locally in your browser.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+input[type=text],input[type=search],select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.mono{font-family:var(--mono);font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.ghost{background:transparent;padding:5px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.kv{display:grid;grid-template-columns:110px 1fr auto;gap:9px 12px;align-items:center;margin:0}
+.kv dt{color:var(--muted);font-size:13px}
+.kv dd{margin:0;font-family:var(--mono);font-size:13.5px;word-break:break-all}
+.kv dd.empty{color:var(--muted)}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}.kv{grid-template-columns:1fr}.kv dd{padding-bottom:2px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Number Base Converter</h1>
+<p class="lede">Convert between binary, octal, decimal and hexadecimal — plus any other base from 2 to 36. Uses BigInt, so very large numbers keep full precision.</p>
+
+<section class="card">
+  <h2>Input</h2>
+  <div class="row">
+    <input type="text" id="in" class="mono grow" placeholder="255 · 0xff · 0b1010 · 0o17 · -42 · ff (pick base 16)" spellcheck="false" autocomplete="off" autofocus>
+    <select id="base" style="width:auto" aria-label="Input base">
+      <option value="auto">Auto (0x / 0b / 0o, else decimal)</option>
+      <option value="2">Base 2 (binary)</option>
+      <option value="8">Base 8 (octal)</option>
+      <option value="10">Base 10 (decimal)</option>
+      <option value="16">Base 16 (hex)</option>
+      <option value="36">Base 36</option>
+    </select>
+  </div>
+  <p class="status muted" id="status">Type a number above.</p>
+</section>
+
+<section class="card">
+  <h2>All bases</h2>
+  <dl class="kv">
+    <dt>Binary</dt><dd id="v-bin" class="empty">—</dd><dd><button class="ghost" data-k="bin">Copy</button></dd>
+    <dt>Octal</dt><dd id="v-oct" class="empty">—</dd><dd><button class="ghost" data-k="oct">Copy</button></dd>
+    <dt>Decimal</dt><dd id="v-dec" class="empty">—</dd><dd><button class="ghost" data-k="dec">Copy</button></dd>
+    <dt>Hexadecimal</dt><dd id="v-hex" class="empty">—</dd><dd><button class="ghost" data-k="hex">Copy</button></dd>
+    <dt>Binary (grouped)</dt><dd id="v-bing" class="empty">—</dd><dd><button class="ghost" data-k="bing">Copy</button></dd>
+    <dt>Hex (grouped)</dt><dd id="v-hexg" class="empty">—</dd><dd><button class="ghost" data-k="hexg">Copy</button></dd>
+  </dl>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), baseSel=$('base'), statusEl=$('status');
+var vals={};
+var FIELDS={bin:'v-bin', oct:'v-oct', dec:'v-dec', hex:'v-hex', bing:'v-bing', hexg:'v-hexg'};
+
+function parseNumber(raw, baseSel){
+  raw=String(raw).trim().replace(/[\s_]/g,'');
+  if(!raw) return {empty:true};
+  var neg=raw.charAt(0)==='-';
+  if(neg||raw.charAt(0)==='+') raw=raw.slice(1);
+  var base=(baseSel==='auto')?10:Number(baseSel);
+  if(baseSel==='auto'){
+    var p=raw.slice(0,2).toLowerCase();
+    if(p==='0x'){ base=16; raw=raw.slice(2); }
+    else if(p==='0b'){ base=2; raw=raw.slice(2); }
+    else if(p==='0o'){ base=8; raw=raw.slice(2); }
+  }else if(base===16&&raw.slice(0,2).toLowerCase()==='0x'){ raw=raw.slice(2); }
+  if(!raw) return {error:'Nothing left to convert after the prefix.'};
+  raw=raw.toLowerCase();
+  var v=0n, B=BigInt(base);
+  for(var i=0;i<raw.length;i++){
+    var d=parseInt(raw.charAt(i),36);
+    if(isNaN(d)||d>=base) return {error:'"'+raw.charAt(i)+'" is not a valid digit in base '+base+'.'};
+    v=v*B+BigInt(d);
+  }
+  return {value: neg? -v : v};
+}
+function chunkRight(s,n){
+  var out=[];
+  for(var i=s.length;i>0;i-=n) out.unshift(s.slice(Math.max(0,i-n),i));
+  return out.join(' ');
+}
+function clearFields(){
+  Object.keys(FIELDS).forEach(function(k){ var el=$(FIELDS[k]); el.textContent='—'; el.className='empty'; });
+  vals={};
+}
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function run(){
+  var raw=input.value;
+  if(!raw.trim()){ clearFields(); setStatus('Type a number above.','muted'); return; }
+  var res=parseNumber(raw, baseSel.value);
+  if(res.empty){ clearFields(); setStatus('Type a number above.','muted'); return; }
+  if(res.error){ clearFields(); setStatus(res.error,'bad'); return; }
+  var v=res.value, neg=v<0n, abs=neg? -v : v, sign=neg?'-':'';
+  vals.bin=sign+abs.toString(2);
+  vals.oct=sign+abs.toString(8);
+  vals.dec=sign+abs.toString(10);
+  vals.hex=sign+abs.toString(16).toUpperCase();
+  vals.bing=sign+chunkRight(abs.toString(2),4);
+  vals.hexg=sign+chunkRight(abs.toString(16).toUpperCase(),4);
+  Object.keys(FIELDS).forEach(function(k){ var el=$(FIELDS[k]); el.textContent=vals[k]; el.className=''; });
+  var bits=abs.toString(2).length;
+  setStatus('✓ '+sign+vals.dec+' · '+bits+' bit'+(bits===1?'':'s'),'ok');
+}
+input.addEventListener('input',run);
+baseSel.addEventListener('change',run);
+document.querySelectorAll('[data-k]').forEach(function(btn){
+  btn.addEventListener('click',function(){ copyText(vals[btn.dataset.k]||'',btn); });
+});
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

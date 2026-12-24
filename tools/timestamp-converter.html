@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unix Timestamp Converter — Single-File Tools</title>
+<meta name="description" content="Convert Unix timestamps (seconds or milliseconds) to dates and back, with ISO, local time and relative time. One HTML file, works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea,input[type=text],input[type=number],input[type=search],input[type=datetime-local],select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:5px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.big{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.15;word-break:break-all}
+.kv{display:grid;grid-template-columns:140px 1fr auto;gap:9px 12px;align-items:center;margin:0}
+.kv dt{color:var(--muted);font-size:13px}
+.kv dd{margin:0;font-family:var(--mono);font-size:13.5px;word-break:break-all}
+.kv dd.empty{color:var(--muted)}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}.big{font-size:26px}.kv{grid-template-columns:1fr}.kv dd{padding-bottom:4px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Unix Timestamp Converter</h1>
+<p class="lede">Convert Unix timestamps (seconds or milliseconds) to human dates and back. Time zone is your browser's: <b id="tzName">—</b>.</p>
+
+<section class="card">
+  <h2>Right now</h2>
+  <div class="big" id="nowS">—</div>
+  <p class="status muted" id="nowMeta" style="margin-top:4px"></p>
+  <div class="row" style="margin-top:10px">
+    <button id="cpS">Copy seconds</button>
+    <button id="cpMs">Copy milliseconds</button>
+    <button id="useNow">Use this moment below ↓</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Convert</h2>
+  <input type="text" id="in" class="mono" placeholder="1729756800 · 1729756800000 · 2026-12-24T12:00:00Z · 2026-12-24 20:00" spellcheck="false" autocomplete="off">
+  <div class="row" style="margin-top:10px">
+    <label class="muted" for="pick" style="font-size:13px">or pick a local date &amp; time</label>
+    <input type="datetime-local" id="pick" step="1" style="width:auto">
+    <button id="clrBtn" class="ghost">Clear</button>
+  </div>
+  <p class="status muted" id="status">Type a timestamp or a date string above.</p>
+</section>
+
+<section class="card">
+  <h2>Result</h2>
+  <dl class="kv" id="kv">
+    <dt>Unix (seconds)</dt><dd id="v-s" class="empty">—</dd><dd><button class="ghost" data-k="s">Copy</button></dd>
+    <dt>Unix (milliseconds)</dt><dd id="v-ms" class="empty">—</dd><dd><button class="ghost" data-k="ms">Copy</button></dd>
+    <dt>ISO 8601 (UTC)</dt><dd id="v-iso" class="empty">—</dd><dd><button class="ghost" data-k="iso">Copy</button></dd>
+    <dt>Local time</dt><dd id="v-local" class="empty">—</dd><dd><button class="ghost" data-k="local">Copy</button></dd>
+    <dt>UTC string</dt><dd id="v-utc" class="empty">—</dd><dd></dd>
+    <dt>Weekday</dt><dd id="v-wd" class="empty">—</dd><dd></dd>
+    <dt>Relative</dt><dd id="v-rel" class="empty">—</dd><dd></dd>
+  </dl>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), pick=$('pick'), statusEl=$('status');
+var vals={s:'',ms:'',iso:'',local:''};
+var FIELDS={s:'v-s',ms:'v-ms',iso:'v-iso',local:'v-local',utc:'v-utc',wd:'v-wd',rel:'v-rel'};
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtLocal(d){
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function relative(ms){
+  var diff=ms-Date.now(), abs=Math.abs(diff), sec=Math.round(abs/1000), out='';
+  if(sec<45) return 'just now';
+  var units=[['year',31536000],['month',2592000],['week',604800],['day',86400],['hour',3600],['minute',60]];
+  for(var i=0;i<units.length;i++){
+    var n=units[i][1];
+    if(sec>=n){ var v=Math.round(sec/n); out=v+' '+units[i][0]+(v===1?'':'s'); break; }
+  }
+  if(!out) out=sec+' seconds';
+  return out+(diff<0?' ago':' from now');
+}
+function parseStamp(raw){
+  raw=String(raw).trim();
+  if(!raw) return null;
+  if(/^[+-]?\d+(\.\d+)?$/.test(raw)){
+    var n=Number(raw);
+    var ms=Math.abs(n)<1e11? n*1000 : n;
+    var d=new Date(ms);
+    if(isNaN(d.getTime())) return null;
+    return {date:d, kind: Math.abs(n)<1e11?'seconds':'milliseconds'};
+  }
+  var d2=new Date(raw);
+  if(isNaN(d2.getTime())){ var d3=new Date(raw.replace(' ','T')); if(!isNaN(d3.getTime())) d2=d3; }
+  if(isNaN(d2.getTime())) return null;
+  return {date:d2, kind:'date string'};
+}
+function clearFields(){ Object.keys(FIELDS).forEach(function(k){ var el=$(FIELDS[k]); el.textContent='—'; el.className='empty'; }); vals={s:'',ms:'',iso:'',local:''}; }
+function show(res){
+  if(!res){ clearFields(); return; }
+  var d=res.date, ms=d.getTime(), s=Math.floor(ms/1000);
+  vals.s=String(s); vals.ms=String(ms); vals.iso=d.toISOString(); vals.local=fmtLocal(d);
+  var map={s:vals.s, ms:vals.ms, iso:vals.iso, local:vals.local, utc:d.toUTCString(), wd:d.toLocaleDateString('en-US',{weekday:'long', year:'numeric', month:'long', day:'numeric'}), rel:relative(ms)};
+  Object.keys(map).forEach(function(k){ var el=$(FIELDS[k]); el.textContent=map[k]; el.className=''; });
+  setStatus('✓ '+res.kind+' · the same instant in every row','ok');
+}
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function run(){
+  var raw=input.value;
+  if(!raw.trim()){ clearFields(); setStatus('Type a timestamp or a date string above.','muted'); return; }
+  var res=parseStamp(raw);
+  if(!res){ clearFields(); setStatus('Could not parse "'+raw.trim().slice(0,40)+'". Try 1729756800, 1729756800000 or 2026-12-24T12:00:00Z','bad'); return; }
+  show(res);
+}
+input.addEventListener('input',run);
+pick.addEventListener('input',function(){
+  if(!pick.value) return;
+  var d=new Date(pick.value);
+  if(isNaN(d.getTime())) return;
+  input.value=fmtLocal(d);
+  run();
+});
+
+// live clock
+function tick(){
+  var now=Date.now(), d=new Date(now), s=Math.floor(now/1000);
+  $('nowS').textContent=s;
+  $('nowMeta').textContent=now+' ms · '+d.toISOString()+' · '+fmtLocal(d);
+  document.querySelector('#cpS').dataset.v=s;
+  document.querySelector('#cpMs').dataset.v=now;
+}
+tick(); setInterval(tick,250);
+$('useNow').onclick=function(){ input.value=String(Math.floor(Date.now()/1000)); run(); };
+$('clrBtn').onclick=function(){ input.value=''; pick.value=''; clearFields(); setStatus('Type a timestamp or a date string above.','muted'); input.focus(); };
+document.querySelectorAll('[data-k]').forEach(function(btn){ btn.addEventListener('click',function(){ copyText(vals[btn.dataset.k]||'',btn); }); });
+$('cpS').addEventListener('click',function(){ copyText(this.dataset.v,this); });
+$('cpMs').addEventListener('click',function(){ copyText(this.dataset.v,this); });
+
+try{ $('tzName').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||'local'; }catch(e){ $('tzName').textContent='local'; }
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

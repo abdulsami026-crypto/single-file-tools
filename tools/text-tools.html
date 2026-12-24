@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Case Converter &amp; Word Counter — Single-File Tools</title>
+<meta name="description" content="Convert text to UPPER, lower, Title, Sentence, camelCase, snake_case, kebab-case and count characters, words, lines and reading time. Works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;min-height:140px;resize:vertical;font-size:14px;line-height:1.55}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.cases{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--mono);font-size:20px;font-weight:700;line-height:1.25}
+.stat span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Text Tools</h1>
+<p class="lede">Count characters, words, lines and reading time, and recase text into any common style. Type or paste below — everything runs locally.</p>
+
+<section class="card">
+  <h2>Input</h2>
+  <textarea id="in" placeholder="Paste or type your text here…" autofocus></textarea>
+</section>
+
+<section class="card">
+  <h2>Stats</h2>
+  <div class="stats">
+    <div class="stat"><b id="s-chars">0</b><span>Characters</span></div>
+    <div class="stat"><b id="s-nospace">0</b><span>No spaces</span></div>
+    <div class="stat"><b id="s-words">0</b><span>Words</span></div>
+    <div class="stat"><b id="s-lines">0</b><span>Lines</span></div>
+    <div class="stat"><b id="s-sentences">0</b><span>Sentences</span></div>
+    <div class="stat"><b id="s-read">0s</b><span>Reading time</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Convert case</h2>
+  <div class="cases" id="cases">
+    <button data-c="upper">UPPER CASE</button>
+    <button data-c="lower">lower case</button>
+    <button data-c="title">Title Case</button>
+    <button data-c="sentence">Sentence case</button>
+    <button data-c="camel">camelCase</button>
+    <button data-c="pascal">PascalCase</button>
+    <button data-c="snake">snake_case</button>
+    <button data-c="kebab">kebab-case</button>
+    <button data-c="constant">CONSTANT_CASE</button>
+  </div>
+  <p class="status muted" id="status">Pick a style to convert the input above.</p>
+</section>
+
+<section class="card">
+  <h2>Output</h2>
+  <textarea id="out" placeholder="Converted text appears here…" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button id="copyBtn" class="primary">Copy output</button>
+    <button id="useBtn">Use output as input ↑</button>
+  </div>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), output=$('out'), statusEl=$('status');
+
+function splitWords(s){
+  return s.replace(/([a-z0-9])([A-Z])/g,'$1 $2').split(/[^A-Za-z0-9\u00C0-\u024F]+/).filter(Boolean);
+}
+function cap(w){ return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); }
+var converters={
+  upper: function(s){ return s.toUpperCase(); },
+  lower: function(s){ return s.toLowerCase(); },
+  title: function(s){ return s.toLowerCase().replace(/(^|[\s\-_/([{"'])([a-z])/g, function(m,a,b){ return a+b.toUpperCase(); }); },
+  sentence: function(s){ return s.toLowerCase().replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, function(c){ return c.toUpperCase(); }); },
+  camel: function(s){ var w=splitWords(s); return w.map(function(x,i){ return i===0? x.toLowerCase() : cap(x); }).join(''); },
+  pascal: function(s){ return splitWords(s).map(cap).join(''); },
+  snake: function(s){ return splitWords(s).map(function(x){ return x.toLowerCase(); }).join('_'); },
+  kebab: function(s){ return splitWords(s).map(function(x){ return x.toLowerCase(); }).join('-'); },
+  constant: function(s){ return splitWords(s).map(function(x){ return x.toUpperCase(); }).join('_'); }
+};
+function updateStats(){
+  var v=input.value;
+  var chars=v.length;
+  var noSpace=v.replace(/\s/g,'').length;
+  var words=v.trim()? v.trim().split(/\s+/).length : 0;
+  var lines=v? v.split(/\r\n|\r|\n/).length : 0;
+  var sentences=v.trim()? (v.match(/[.!?。！？]+/g)||[]).length || 1 : 0;
+  var sec=Math.round(words/200*60);
+  $('s-chars').textContent=chars.toLocaleString();
+  $('s-nospace').textContent=noSpace.toLocaleString();
+  $('s-words').textContent=words.toLocaleString();
+  $('s-lines').textContent=lines.toLocaleString();
+  $('s-sentences').textContent=sentences.toLocaleString();
+  $('s-read').textContent= words ? (sec<60? sec+'s' : Math.round(sec/60)+'m') : '0s';
+}
+function convert(kind,btn){
+  var v=input.value;
+  if(!v){ statusEl.textContent='Type some text above first.'; statusEl.className='status warn'; return; }
+  var res=converters[kind](v);
+  output.value=res;
+  Array.prototype.forEach.call(document.querySelectorAll('#cases button'),function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  statusEl.textContent='✓ '+btn.textContent+' · '+res.length.toLocaleString()+' chars'; statusEl.className='status ok';
+}
+input.addEventListener('input',updateStats);
+document.querySelectorAll('#cases button').forEach(function(btn){
+  btn.addEventListener('click',function(){ convert(btn.dataset.c,btn); });
+});
+$('copyBtn').onclick=function(){ copyText(output.value,this); };
+$('useBtn').onclick=function(){ if(!output.value) return; input.value=output.value; updateStats(); output.value=''; input.focus(); };
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+updateStats();
+</script>
+</body>
+</html>

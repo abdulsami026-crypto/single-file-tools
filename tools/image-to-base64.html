@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image to Base64 — Single-File Tools</title>
+<meta name="description" content="Convert an image to a Base64 data URI in your browser. The file never leaves your device. One HTML file, works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+pre.out{font-family:var(--mono);font-size:12.5px;line-height:1.55;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;overflow:auto;max-height:280px;white-space:pre-wrap;word-break:break-all}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:6px 10px;font-size:13px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.drop{display:block;border:2px dashed var(--border);border-radius:14px;padding:30px 16px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .15s,background .15s,color .15s;font-size:14px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.drop b{display:block;font-size:15px;color:var(--text);margin-bottom:2px}
+.drop.over b{color:var(--accent)}
+#file{display:none}
+#preview{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--border);display:block;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Image to Base64</h1>
+<p class="lede">Turn a PNG, JPG, SVG, WebP or GIF into a Base64 data URI you can paste into CSS or HTML. The file is read locally — it is never uploaded.</p>
+
+<section class="card">
+  <h2>Choose an image</h2>
+  <label class="drop" id="drop" for="file">
+    <b>Drop an image here</b>
+    or click to browse — PNG · JPG · SVG · WebP · GIF
+  </label>
+  <input type="file" id="file" accept="image/*">
+  <img id="preview" alt="Image preview" hidden>
+  <p class="status muted" id="status">Nothing loaded yet.</p>
+</section>
+
+<section class="card">
+  <h2>Data URI</h2>
+  <pre class="out" id="out">—</pre>
+  <p class="muted mono" id="meta" style="font-size:12px;margin:10px 0 0"></p>
+  <div class="row" style="margin-top:12px">
+    <button class="primary" id="copyUri" disabled>Copy data URI</button>
+    <button id="copyRaw" disabled>Copy raw Base64</button>
+    <button id="clrBtn" class="ghost">Clear</button>
+  </div>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var fileEl=$('file'), drop=$('drop'), preview=$('preview'), out=$('out'), meta=$('meta'), statusEl=$('status');
+var uri='', raw='', fileName='';
+
+function fmtBytes(n){
+  if(n<1024) return n+' B';
+  if(n<1048576) return (n/1024).toFixed(1)+' KB';
+  return (n/1048576).toFixed(2)+' MB';
+}
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function reset(){
+  uri=''; raw=''; fileName='';
+  preview.hidden=true; preview.removeAttribute('src');
+  out.textContent='—'; meta.textContent='';
+  $('copyUri').disabled=true; $('copyRaw').disabled=true;
+  fileEl.value='';
+  setStatus('Nothing loaded yet.','muted');
+}
+function handle(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ setStatus('That does not look like an image file ('+(file.type||'unknown type')+').','bad'); return; }
+  var reader=new FileReader();
+  reader.onload=function(){
+    uri=String(reader.result);
+    raw=uri.slice(uri.indexOf(',')+1);
+    fileName=file.name;
+    preview.src=uri; preview.hidden=false;
+    out.textContent=uri;
+    $('copyUri').disabled=false; $('copyRaw').disabled=false;
+    meta.textContent='';
+    setStatus('✓ '+file.name+' · '+fmtBytes(file.size)+' file → '+fmtBytes(raw.length)+' Base64 ('+(raw.length/file.size).toFixed(2)+'× the file size)','ok');
+    preview.onload=function(){
+      meta.textContent=file.type+' · '+preview.naturalWidth+'×'+preview.naturalHeight+' px · '+fmtBytes(file.size)+' file · '+fmtBytes(raw.length)+' Base64';
+    };
+  };
+  reader.onerror=function(){ setStatus('Could not read that file.','bad'); };
+  reader.readAsDataURL(file);
+}
+fileEl.addEventListener('change',function(){ handle(fileEl.files[0]); });
+['dragenter','dragover'].forEach(function(ev){
+  drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('over'); });
+});
+['dragleave','drop'].forEach(function(ev){
+  drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('over'); });
+});
+drop.addEventListener('drop',function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f) handle(f);
+});
+$('copyUri').onclick=function(){ copyText(uri,this); };
+$('copyRaw').onclick=function(){ copyText(raw,this); };
+$('clrBtn').onclick=reset;
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

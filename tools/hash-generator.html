@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hash Generator (SHA-1 / SHA-256 / SHA-384 / SHA-512) — Single-File Tools</title>
+<meta name="description" content="Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes of any text in your browser. One HTML file, works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea,input[type=text],input[type=number],input[type=search],select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:130px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.5;tab-size:2}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:5px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.hrow{display:grid;grid-template-columns:78px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
+.hrow:first-child{border-top:0;padding-top:0}
+.hrow .alg{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.hrow code{font-family:var(--mono);font-size:12.5px;line-height:1.5;word-break:break-all}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}.hrow{grid-template-columns:64px 1fr auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>Hash Generator</h1>
+<p class="lede">Hashes are computed locally with the browser's Web Crypto API. Use them to verify downloads, compare checksums or fingerprint strings.</p>
+
+<section class="card">
+  <h2>Input text</h2>
+  <textarea id="in" placeholder="Type or paste the text to hash…" spellcheck="false" autofocus></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="go">Compute hashes</button>
+    <label class="chk"><input type="checkbox" id="upper"> UPPERCASE hex</label>
+    <label class="chk"><input type="checkbox" id="live" checked> Live update</label>
+  </div>
+  <p class="status muted" id="status">Type something to hash.</p>
+</section>
+
+<section class="card">
+  <h2>Digests</h2>
+  <div id="rows"></div>
+  <p class="status muted" id="note" style="margin-top:12px">Hashes are one-way: you can verify a guess, but you cannot turn a digest back into the original text.</p>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var ALGS=['SHA-1','SHA-256','SHA-384','SHA-512'];
+var input=$('in'), statusEl=$('status'), rowsEl=$('rows'), upper=$('upper'), live=$('live');
+var codes={};
+
+ALGS.forEach(function(alg){
+  var row=document.createElement('div'); row.className='hrow';
+  var label=document.createElement('span'); label.className='alg'; label.textContent=alg;
+  var code=document.createElement('code'); code.textContent='—';
+  var btn=document.createElement('button'); btn.className='ghost'; btn.textContent='Copy';
+  btn.addEventListener('click',function(){ copyText(codes[alg]||'',btn); });
+  row.appendChild(label); row.appendChild(code); row.appendChild(btn);
+  rowsEl.appendChild(row);
+  codes[alg]={el:code, value:''};
+});
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function toHex(buf){ var b=new Uint8Array(buf), s=''; for(var i=0;i<b.length;i++) s+=b[i].toString(16).padStart(2,'0'); return s; }
+
+var seq=0;
+async function compute(){
+  var my=++seq;
+  var text=input.value;
+  if(!text){ ALGS.forEach(function(a){ codes[a].value=''; codes[a].el.textContent='—'; }); setStatus('Type something to hash.','muted'); return; }
+  if(!window.crypto||!crypto.subtle){ setStatus('Web Crypto API is not available in this browser — try a recent Chrome, Edge, Firefox or Safari.','bad'); return; }
+  try{
+    var data=new TextEncoder().encode(text);
+    var out={};
+    for(var i=0;i<ALGS.length;i++){
+      var digest=await crypto.subtle.digest(ALGS[i],data);
+      out[ALGS[i]]=toHex(digest);
+    }
+    if(my!==seq) return;
+    ALGS.forEach(function(a){
+      var h=upper.checked?out[a].toUpperCase():out[a];
+      codes[a].value=h; codes[a].el.textContent=h;
+    });
+    setStatus('✓ '+data.length.toLocaleString()+' byte'+(data.length===1?'':'s')+' hashed locally','ok');
+  }catch(e){
+    if(my===seq) setStatus('Could not hash: '+e.message,'bad');
+  }
+}
+$('go').onclick=compute;
+upper.onchange=compute;
+var timer;
+input.addEventListener('input',function(){ if(!live.checked) return; clearTimeout(timer); timer=setTimeout(compute,120); });
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

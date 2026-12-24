@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON Formatter &amp; Validator — Single-File Tools</title>
+<meta name="description" content="Format, validate, sort keys and minify JSON in your browser. One HTML file, works offline, nothing is uploaded.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea,input[type=text],input[type=number],input[type=search],select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:150px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.5;tab-size:2}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:6px 10px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+pre.out{font-family:var(--mono);font-size:13.5px;line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;overflow:auto;max-height:440px;white-space:pre-wrap;word-break:break-word}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>JSON Formatter</h1>
+<p class="lede">Format, validate, sort keys or minify JSON. Runs entirely in this page — paste freely, nothing is sent anywhere.</p>
+
+<section class="card">
+  <h2>Input</h2>
+  <textarea id="in" placeholder='{"hello":"world","items":[1,2,3],"nested":{"ok":true}}' spellcheck="false" autofocus></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="fmtBtn" title="Format (Ctrl+Enter)">Format</button>
+    <button id="minBtn" title="Minify">Minify</button>
+    <button id="clrBtn" class="ghost">Clear</button>
+    <span class="grow"></span>
+    <label class="chk"><input type="checkbox" id="sort"> Sort keys</label>
+    <select id="indent" style="width:auto" aria-label="Indent">
+      <option value="2">2 spaces</option>
+      <option value="4">4 spaces</option>
+      <option value="tab">Tab</option>
+    </select>
+  </div>
+  <p class="status muted" id="status">Paste JSON above to begin.</p>
+</section>
+
+<section class="card">
+  <h2>Output</h2>
+  <pre class="out" id="out" tabindex="0"></pre>
+  <div class="row" style="margin-top:10px">
+    <button id="copyBtn">Copy output</button>
+    <button id="dlBtn">Download .json</button>
+  </div>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), output=$('out'), statusEl=$('status');
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function sortDeep(v){
+  if(Array.isArray(v)) return v.map(sortDeep);
+  if(v&&typeof v==='object'){ var o={}; Object.keys(v).sort().forEach(function(k){ o[k]=sortDeep(v[k]); }); return o; }
+  return v;
+}
+function locate(text,pos){ var before=text.slice(0,pos); return {line:before.split('\n').length, col:pos-(before.lastIndexOf('\n')+1)+1}; }
+function friendlyError(text,err){
+  var raw=String(err&&err.message||err);
+  var m=/position (\d+)/.exec(raw);
+  var msg=raw.replace(/\s*in JSON at position \d+.*$/,'').replace(/\s*at line \d+ column \d+.*$/,'').replace(/,\s*"[\s\S]*"\s*is not valid JSON\s*$/,'');
+  if(m){ var pos=Math.min(Number(m[1]),text.length); var lc=locate(text,pos); return 'Invalid JSON — line '+lc.line+', column '+lc.col+': '+msg; }
+  return 'Invalid JSON — '+msg;
+}
+function transform(mode){
+  var text=input.value;
+  if(!text.trim()){ output.textContent=''; setStatus('Paste JSON above to begin.','muted'); return; }
+  var data;
+  try{ data=JSON.parse(text); }
+  catch(e){ output.textContent=''; setStatus(friendlyError(text,e),'bad'); return; }
+  if($('sort').checked) data=sortDeep(data);
+  var ind = mode==='min' ? 0 : ($('indent').value==='tab' ? '\t' : Number($('indent').value));
+  var res=JSON.stringify(data,null,ind);
+  output.textContent=res;
+  setStatus((mode==='min'?'Minified':'Formatted')+' ✓ valid JSON · '+res.length.toLocaleString()+' chars · '+res.split('\n').length.toLocaleString()+' lines','ok');
+}
+$('fmtBtn').onclick=function(){ transform('pretty'); };
+$('minBtn').onclick=function(){ transform('min'); };
+$('clrBtn').onclick=function(){ input.value=''; output.textContent=''; setStatus('Cleared.','muted'); input.focus(); };
+$('indent').onchange=function(){ if(output.textContent) transform('pretty'); };
+$('sort').onchange=function(){ if(output.textContent) transform('pretty'); };
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); transform('pretty'); }
+});
+$('copyBtn').onclick=function(){ copyText(output.textContent,this); };
+$('dlBtn').onclick=function(){
+  var text=output.textContent; if(!text) return;
+  var blob=new Blob([text],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='formatted.json'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+};
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

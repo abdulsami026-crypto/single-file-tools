@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URL Encoder / Decoder — Single-File Tools</title>
+<meta name="description" content="Percent-encode and decode URLs and query components in your browser. One HTML file, works offline.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea,input[type=text],input[type=number],input[type=search],select{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:150px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.5;tab-size:2}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:6px 10px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+pre.out{font-family:var(--mono);font-size:13.5px;line-height:1.5;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;overflow:auto;max-height:440px;white-space:pre-wrap;word-break:break-word}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>URL Encoder / Decoder</h1>
+<p class="lede">Percent-encode or decode text and URLs. Pick <b>component</b> for a single query value, <b>full URL</b> when you want to keep <code>:/?&amp;=</code> intact.</p>
+
+<section class="card">
+  <h2>Mode</h2>
+  <div class="row">
+    <select id="mode" style="width:auto">
+      <option value="encodeComp">Encode · query component (encodeURIComponent)</option>
+      <option value="encodeUri">Encode · full URL (encodeURI)</option>
+      <option value="decode">Decode (decodeURIComponent)</option>
+    </select>
+    <label class="chk" id="plusWrap" hidden><input type="checkbox" id="plusAsSpace" checked> Treat <code>+</code> as space (form data)</label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Input</h2>
+  <textarea id="in" placeholder="e.g. https://example.com/search?q=hello world &amp; 中文" spellcheck="false" autofocus></textarea>
+</section>
+
+<section class="card">
+  <h2>Output</h2>
+  <pre class="out" id="out" tabindex="0"></pre>
+  <div class="row" style="margin-top:10px">
+    <button id="copyBtn" class="primary">Copy output</button>
+    <button id="swapBtn">Use output as input ⇄</button>
+    <button id="clrBtn" class="ghost">Clear</button>
+  </div>
+  <p class="status muted" id="status"></p>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), output=$('out'), statusEl=$('status'), modeEl=$('mode'), plusAsSpace=$('plusAsSpace');
+
+function convert(text,mode,plusSpace){
+  if(mode==='encodeComp') return encodeURIComponent(text);
+  if(mode==='encodeUri') return encodeURI(text);
+  var s=text;
+  if(plusSpace) s=s.replace(/\+/g,' ');
+  return decodeURIComponent(s);
+}
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+
+function run(){
+  $('plusWrap').hidden = modeEl.value!=='decode';
+  var text=input.value;
+  if(!text){ output.textContent=''; setStatus('','muted'); return; }
+  try{
+    var res=convert(text,modeEl.value,plusAsSpace.checked);
+    output.textContent=res;
+    setStatus('✓ '+text.length.toLocaleString()+' → '+res.length.toLocaleString()+' chars','ok');
+  }catch(e){
+    output.textContent='';
+    setStatus('Decode failed: '+e.message+' (check for a stray % or incomplete %XX escape)','bad');
+  }
+}
+var timer;
+input.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(run,80); });
+modeEl.onchange=run; plusAsSpace.onchange=run;
+$('copyBtn').onclick=function(){ copyText(output.textContent,this); };
+$('swapBtn').onclick=function(){
+  var out=output.textContent; if(!out) return;
+  input.value=out;
+  modeEl.value = modeEl.value==='decode' ? 'encodeComp' : 'decode';
+  run();
+};
+$('clrBtn').onclick=function(){ input.value=''; output.textContent=''; setStatus('','muted'); input.focus(); };
+
+function copyText(text,btn){
+  if(!text) return;
+  function done(){ if(!btn) return; var label=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=label; },1200); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,fallback); } else { fallback(); }
+}
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+</script>
+</body>
+</html>

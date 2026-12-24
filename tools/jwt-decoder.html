@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT Decoder — Single-File Tools</title>
+<meta name="description" content="Decode a JSON Web Token's header, payload and claims locally in your browser. No signature verification, no data leaves the page.">
+<script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef1f5;--border:#dfe4ea;--text:#13161b;--muted:#5d6878;--accent:#2f5bea;--accent-soft:#e7edff;--ok:#0b7a48;--warn:#9a5b00;--bad:#c0392b;--radius:14px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+:root[data-theme=dark]{--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1115;--surface:#161a20;--surface2:#1d232b;--border:#29313c;--text:#e6eaf0;--muted:#8e9bab;--accent:#6d8fff;--accent-soft:#1b2742;--ok:#3ecf8e;--warn:#e0a44a;--bad:#f07167}}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px}
+.brand{margin-right:auto;margin-left:4px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.back{font-size:14px}
+main{max-width:960px;margin:0 auto;padding:6px 20px 56px}
+h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+textarea{width:100%;font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;min-height:120px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.55;word-break:break-all}
+textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:10px;transition:border-color .15s,color .15s,background .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{opacity:.92;color:#fff}
+button.ghost{background:transparent;padding:6px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.grow{flex:1 1 220px}
+pre.out{font-family:var(--mono);font-size:13.5px;line-height:1.55;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin:0;overflow:auto;max-height:360px;white-space:pre-wrap;word-break:break-word}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.status{font-size:13px;margin:10px 0 0;min-height:20px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12.5px}
+.claim{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border);font-size:13.5px}
+.claim:first-child{border-top:0;padding-top:0}
+.claim .k{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.claim .v{font-family:var(--mono);word-break:break-all}
+.claim .t{font-size:12px;color:var(--muted);white-space:nowrap}
+.note{font-size:12.5px;color:var(--warn);margin:12px 0 0}
+@media(max-width:600px){h1{font-size:23px}.top{padding:12px 14px}main{padding:4px 14px 44px}.card{padding:13px}.claim{grid-template-columns:70px 1fr}.claim .t{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="back" href="../index.html">← All tools</a>
+<span class="brand">SINGLE-FILE-TOOLS</span>
+<button id="themeBtn" class="ghost" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+</header>
+<main>
+<h1>JWT Decoder</h1>
+<p class="lede">Paste a JSON Web Token to see its header, payload and time-based claims. Decoding only — the signature is <b>not</b> verified, and nothing leaves this page.</p>
+
+<section class="card">
+  <h2>Token</h2>
+  <textarea id="in" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSJ9.signature" spellcheck="false" autofocus></textarea>
+  <div class="row" style="margin-top:10px">
+    <button id="decBtn" class="primary">Decode</button>
+    <button id="sampleBtn">Load sample token</button>
+    <button id="clrBtn" class="ghost">Clear</button>
+  </div>
+  <p class="status muted" id="status">Paste a JWT (three Base64URL parts separated by dots).</p>
+</section>
+
+<section class="card">
+  <h2>Header</h2>
+  <pre class="out" id="header">—</pre>
+</section>
+
+<section class="card">
+  <h2>Payload</h2>
+  <pre class="out" id="payload">—</pre>
+</section>
+
+<section class="card">
+  <h2>Registered claims</h2>
+  <div id="claims"><p class="muted" style="font-size:13px;margin:0">Nothing decoded yet.</p></div>
+  <p class="note">⚠ This tool never checks or verifies the signature. It only shows what the token claims. Do not paste real production tokens into any site you do not trust — this page makes no network requests, but you should still verify the source.</p>
+</section>
+</main>
+<footer>Single HTML file · zero dependencies · works offline · nothing you type leaves this page</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var input=$('in'), headerEl=$('header'), payloadEl=$('payload'), claimsEl=$('claims'), statusEl=$('status');
+
+function b64urlDecode(s){
+  s=String(s).replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4) s+='=';
+  var bin=atob(s), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+}
+function decodeJwt(token){
+  var parts=String(token).trim().split('.');
+  if(parts.length!==3) throw new Error('A JWT has 3 dot-separated parts (header.payload.signature) — got '+parts.length+'.');
+  if(!parts[0]||!parts[1]) throw new Error('Header or payload part is empty.');
+  var header, payload;
+  try{ header=JSON.parse(b64urlDecode(parts[0])); }catch(e){ throw new Error('Header is not valid Base64URL JSON: '+e.message); }
+  try{ payload=JSON.parse(b64urlDecode(parts[1])); }catch(e){ throw new Error('Payload is not valid Base64URL JSON: '+e.message); }
+  return {header:header, payload:payload, signature:parts[2]};
+}
+function relative(ms){
+  var diff=ms-Date.now(), abs=Math.abs(diff), sec=Math.round(abs/1000), out='';
+  if(sec<45) return 'just now';
+  var units=[['year',31536000],['month',2592000],['week',604800],['day',86400],['hour',3600],['minute',60]];
+  for(var i=0;i<units.length;i++){ var n=units[i][1]; if(sec>=n){ var v=Math.round(sec/n); out=v+' '+units[i][0]+(v===1?'':'s'); break; } }
+  if(!out) out=sec+' seconds';
+  return out+(diff<0?' ago':' from now');
+}
+function fmtTime(v){
+  if(typeof v!=='number'||!isFinite(v)) return null;
+  var ms=v*1000, d=new Date(ms);
+  if(isNaN(d.getTime())) return null;
+  return {iso:d.toISOString(), local:d.toLocaleString(), rel:relative(ms), ms:ms};
+}
+function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+
+function renderClaims(payload){
+  claimsEl.innerHTML='';
+  var timeKeys=['iat','nbf','exp'];
+  var rows=[];
+  timeKeys.forEach(function(k){
+    if(payload[k]===undefined) return;
+    var t=fmtTime(payload[k]);
+    var note='';
+    if(t){
+      note=t.rel;
+      if(k==='exp') note = (t.ms < Date.now()? 'expired '+t.rel.replace(' ago',' ago').replace(' from now',' from now') : 'expires '+t.rel);
+      if(k==='nbf') note = (t.ms > Date.now()? 'not valid yet ('+t.rel+')' : 'valid since '+t.rel);
+    }
+    rows.push({k:k, v: t? t.iso : String(payload[k]), note:note});
+  });
+  ['iss','sub','aud','jti'].forEach(function(k){
+    if(payload[k]!==undefined) rows.push({k:k, v: typeof payload[k]==='string'? payload[k] : JSON.stringify(payload[k]), note:''});
+  });
+  if(!rows.length){ claimsEl.appendChild(el('p','muted','No registered claims (exp, iat, nbf, iss, sub, aud, jti) found.')); return; }
+  rows.forEach(function(r){
+    var row=el('div','claim');
+    row.appendChild(el('span','k',r.k));
+    row.appendChild(el('span','v',r.v));
+    row.appendChild(el('span','t',r.note));
+    claimsEl.appendChild(row);
+  });
+}
+function setStatus(msg,cls){ statusEl.textContent=msg; statusEl.className='status '+(cls||'muted'); }
+function run(){
+  var raw=input.value.trim();
+  if(!raw){
+    headerEl.textContent='—'; payloadEl.textContent='—';
+    claimsEl.innerHTML='<p class="muted" style="font-size:13px;margin:0">Nothing decoded yet.</p>';
+    setStatus('Paste a JWT (three Base64URL parts separated by dots).','muted');
+    return;
+  }
+  try{
+    var res=decodeJwt(raw);
+    headerEl.textContent=JSON.stringify(res.header,null,2);
+    payloadEl.textContent=JSON.stringify(res.payload,null,2);
+    renderClaims(res.payload);
+    setStatus('✓ Decoded · signature part '+(res.signature?'present (not verified)':'missing')+' · this is not proof the token is genuine','ok');
+  }catch(e){
+    headerEl.textContent='—'; payloadEl.textContent='—';
+    claimsEl.innerHTML='<p class="muted" style="font-size:13px;margin:0">Nothing decoded yet.</p>';
+    setStatus('✗ '+e.message,'bad');
+  }
+}
+$('decBtn').onclick=run;
+var timer;
+input.addEventListener('input',function(){ clearTimeout(timer); timer=setTimeout(run,150); });
+$('clrBtn').onclick=function(){ input.value=''; run(); input.focus(); };
+$('sampleBtn').onclick=function(){
+  function b64u(obj){ var s=JSON.stringify(obj); var b=btoa(unescape(encodeURIComponent(s))); return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  var now=Math.floor(Date.now()/1000);
+  var token=b64u({alg:'HS256',typ:'JWT'})+'.'+b64u({sub:'1234567890',name:'Ada Lovelace',iat:now-60,exp:now+3600,iss:'https://example.com'})+'.c2FtcGxlLXNpZ25hdHVyZQ';
+  input.value=token; run();
+};
+$('themeBtn').addEventListener('click',function(){
+  var d=document.documentElement;
+  var isDark=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+  var next=isDark?'light':'dark'; d.dataset.theme=next;
+  try{ localStorage.setItem('sft-theme',next); }catch(e){}
+});
+run();
+</script>
+</body>
+</html>
