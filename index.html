@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Single-File Tools — 14 tiny tools, one HTML file each</title>
-<meta name="description" content="14 small developer and text tools. Each tool is a single HTML file: no install, no build step, no tracking, no network requests. Save it and use it offline, forever.">
+<title>Single-File Tools — 15 tiny tools, one HTML file each</title>
+<meta name="description" content="15 small developer and text tools. Each tool is a single HTML file: no install, no build step, no tracking, no network requests. Save it and use it offline, forever.">
 <meta property="og:title" content="Single-File Tools">
-<meta property="og:description" content="14 tiny tools. One HTML file each. Zero dependencies. Works offline.">
+<meta property="og:description" content="15 tiny tools. One HTML file each. Zero dependencies. Works offline.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0e1115">
 <script>try{var t=localStorage.getItem('sft-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -68,7 +68,7 @@ footer a{color:var(--muted);text-decoration:underline}
     <h1>Small tools that fit in <em>one HTML file.</em></h1>
     <p class="sub">Pick a tool and use it right now — no install, no build, no account, no tracking. Want it forever? Right-click → <b>Save link as…</b>, then open the file offline on any machine.</p>
     <ul class="chips">
-      <li id="chipCount">14 tools</li>
+      <li id="chipCount">15 tools</li>
       <li>0 dependencies</li>
       <li>0 network requests</li>
       <li>MIT licensed</li>
@@ -99,6 +99,7 @@ var TOOLS=[
   {id:'base64', file:'tools/base64.html', name:'Base64 Encoder', cat:'Encoding', icon:'64', hue:30, desc:'Encode and decode Base64 with UTF-8 and URL-safe support.', tags:['base64','encode','decode']},
   {id:'url', file:'tools/url-encoder.html', name:'URL Encoder', cat:'Encoding', icon:'%', hue:20, desc:'Percent-encode or decode query components and full URLs.', tags:['url','uri','percent','query']},
   {id:'img64', file:'tools/image-to-base64.html', name:'Image to Base64', cat:'Encoding', icon:'IMG', hue:345, desc:'Turn an image into a Base64 data URI for CSS or HTML.', tags:['image','data uri','base64','css']},
+  {id:'imgresize', file:'tools/image-resizer.html', name:'Image Resizer', cat:'Design', icon:'PX', hue:160, desc:'Resize and compress images with canvas — set max size, format and quality, then download.', tags:['image','resize','compress','jpeg','webp']},
   {id:'hash', file:'tools/hash-generator.html', name:'Hash Generator', cat:'Security', icon:'#', hue:0, desc:'SHA-1, SHA-256, SHA-384 and SHA-512 digests computed with Web Crypto.', tags:['sha256','sha1','checksum','hash']},
   {id:'jwt', file:'tools/jwt-decoder.html', name:'JWT Decoder', cat:'Security', icon:'JWT', hue:328, desc:'Inspect a JSON Web Token: header, payload and exp / iat / nbf claims.', tags:['jwt','token','decode','claims']},
   {id:'password', file:'tools/password-generator.html', name:'Password Generator', cat:'Security', icon:'***', hue:46, desc:'Random passwords with a strength meter and entropy estimate.', tags:['password','random','entropy']},

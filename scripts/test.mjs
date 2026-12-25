@@ -300,6 +300,41 @@ function group(name, fn) {
   });
 }
 
+// ---- Image resizer ---------------------------------------------------------
+{
+  const c = loadTool('image-resizer.html');
+  group('image-resizer: fitDimensions keeps aspect ratio and never upscales by default', () => {
+    assert.deepEqual(c.fitDimensions(4000, 3000, 1920, 1080), { width: 1440, height: 1080 });
+    assert.deepEqual(c.fitDimensions(3000, 100, 1000, 1000), { width: 1000, height: 33 });
+    assert.deepEqual(c.fitDimensions(100, 3000, 1000, 1000), { width: 33, height: 1000 });
+    assert.deepEqual(c.fitDimensions(5000, 5000, 1000, 1000), { width: 1000, height: 1000 });
+    assert.deepEqual(c.fitDimensions(800, 600, 1920, 1080), { width: 800, height: 600 });
+    assert.deepEqual(c.fitDimensions(1920, 1080, 1920, 1080), { width: 1920, height: 1080 });
+  });
+  group('image-resizer: fitDimensions upscales only when asked, and rejects bad inputs', () => {
+    assert.deepEqual(c.fitDimensions(800, 600, 1920, 1080, true), { width: 1440, height: 1080 });
+    assert.equal(c.fitDimensions(0, 600, 1920, 1080), null);
+    assert.equal(c.fitDimensions(800, -1, 1920, 1080), null);
+    assert.equal(c.fitDimensions(800, 600, 0, 1080), null);
+    assert.equal(c.fitDimensions(NaN, 600, 1920, 1080), null);
+    assert.equal(c.fitDimensions(800, 600, Infinity, 1080), null);
+  });
+  group('image-resizer: formatBytes, mime and file names', () => {
+    assert.equal(c.formatBytes(512), '512 B');
+    assert.equal(c.formatBytes(1536), '1.5 KB');
+    assert.equal(c.formatBytes(1048576), '1.00 MB');
+    assert.equal(c.formatBytes(-5), '0 B');
+    assert.equal(c.mimeForFormat('webp'), 'image/webp');
+    assert.equal(c.mimeForFormat('jpeg'), 'image/jpeg');
+    assert.equal(c.mimeForFormat('png'), 'image/jpeg');
+    assert.equal(c.extensionForFormat('webp'), 'webp');
+    assert.equal(c.extensionForFormat('jpeg'), 'jpg');
+    assert.equal(c.outputFileName('photo.png', 'jpeg'), 'photo-resized.jpg');
+    assert.equal(c.outputFileName('my.holiday.photo.webp', 'webp'), 'my.holiday.photo-resized.webp');
+    assert.equal(c.outputFileName('', 'jpeg'), 'image-resized.jpg');
+  });
+}
+
 // ---- summary ---------------------------------------------------------------
 console.log('');
 if (failures.length) {
